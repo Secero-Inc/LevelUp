@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LevelUp</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar" aria-label="LevelUp status">
+      <section class="brand">
+        <span class="brand-mark">LU</span>
+        <div>
+          <h1>LevelUp</h1>
+          <p>Visual docs for humans and agents</p>
+        </div>
+      </section>
+      <section class="status-strip">
+        <span id="saveStatus" class="save-status">Loading canvas...</span>
+        <a href="/api/agent/tools" target="_blank" rel="noreferrer">Agent tools</a>
+      </section>
+    </header>
+
+    <main id="viewport" class="viewport" aria-label="LevelUp canvas">
+      <div id="world" class="world">
+        <svg id="edges" class="edges" aria-hidden="true"></svg>
+        <section id="nodes" class="nodes" aria-label="Documentation nodes"></section>
+      </div>
+    </main>
+
+    <nav class="toolbar" aria-label="Canvas tools">
+      <button id="addActivity" type="button">Activity box</button>
+      <button id="addCode" type="button">Code block</button>
+      <button id="fitCanvas" type="button">Fit view</button>
+      <button id="exportCanvas" type="button">Copy JSON</button>
+    </nav>
+
+    <template id="activityTemplate">
+      <article class="node activity-node" data-node>
+        <div class="node-grip" data-drag-handle></div>
+        <textarea class="activity-text" aria-label="Activity text" spellcheck="true"></textarea>
+        <button class="edge-handle edge-handle-top" data-edge-direction="top" aria-label="Add connected activity above">+</button>
+        <button class="edge-handle edge-handle-right" data-edge-direction="right" aria-label="Add connected activity to the right">+</button>
+        <button class="edge-handle edge-handle-bottom" data-edge-direction="bottom" aria-label="Add connected activity below">+</button>
+        <button class="edge-handle edge-handle-left" data-edge-direction="left" aria-label="Add connected activity to the left">+</button>
+      </article>
+    </template>
+
+    <template id="codeTemplate">
+      <article class="node code-node" data-node>
+        <header class="code-head" data-drag-handle>
+          <strong>Code</strong>
+          <select class="language-select" aria-label="Code language">
+            <option value="json">JSON</option>
+            <option value="markdown">Markdown</option>
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+            <option value="csharp">C#</option>
+            <option value="cpp">C++</option>
+            <option value="python">Python</option>
+            <option value="shell">Shell</option>
+            <option value="sql">SQL</option>
+            <option value="yaml">YAML</option>
+          </select>
+          <button class="format-code" type="button">Format</button>
+        </header>
+        <textarea class="code-text" aria-label="Code block" spellcheck="false"></textarea>
+      </article>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,479 @@
+{
+  "schemaVersion": "0.1.0",
+  "product": "LevelUp",
+  "updatedAt": "2026-04-29T21:07:13.594Z",
+  "viewport": {
+    "x": -563.6413654695999,
+    "y": 184.29204458379607,
+    "scale": 0.6012245485474309
+  },
+  "nodes": [
+    {
+      "id": "act-levelup-mission",
+      "type": "activity",
+      "x": 23.30150785900298,
+      "y": 90.33192952473958,
+      "width": 300,
+      "height": 140,
+      "text": "Mission: eliminate tech debt by keeping product docs visual, current, and versioned with the code."
+    },
+    {
+      "id": "act-install-package",
+      "type": "activity",
+      "x": 470,
+      "y": 80,
+      "width": 300,
+      "height": 140,
+      "text": "Install LevelUp in a repo with npm / npx so the documentation system lives beside the codebase."
+    },
+    {
+      "id": "act-init-store",
+      "type": "activity",
+      "x": 860,
+      "y": 80,
+      "width": 300,
+      "height": 140,
+      "text": "Run `levelup init` to create `.levelup/canvas.json` and `.levelup/events.ndjson`."
+    },
+    {
+      "id": "act-run-localhost",
+      "type": "activity",
+      "x": 1250,
+      "y": 80,
+      "width": 300,
+      "height": 140,
+      "text": "Run `levelup dev` to start the local web canvas and agent API on localhost."
+    },
+    {
+      "id": "act-human-canvas",
+      "type": "activity",
+      "x": 1640,
+      "y": 80,
+      "width": 320,
+      "height": 140,
+      "text": "Human opens LevelUp, maps product flows with activity boxes, links, and supporting code blocks."
+    },
+    {
+      "id": "act-autosave-docs",
+      "type": "activity",
+      "x": 2030,
+      "y": 80,
+      "width": 320,
+      "height": 140,
+      "text": "Every edit autosaves back into `.levelup/canvas.json`, so the diagram is always repo-backed."
+    },
+    {
+      "id": "act-git-review",
+      "type": "activity",
+      "x": 2604.165454900306,
+      "y": -250.00502731471784,
+      "width": 320,
+      "height": 140,
+      "text": "Commit, branch, review, and merge LevelUp documentation with the same workflow as code."
+    },
+    {
+      "id": "act-agent-collab",
+      "type": "activity",
+      "x": 470,
+      "y": 360,
+      "width": 320,
+      "height": 140,
+      "text": "Agent starts a coding task and treats LevelUp as the shared visual source of truth."
+    },
+    {
+      "id": "act-agent-read",
+      "type": "activity",
+      "x": 860,
+      "y": 360,
+      "width": 320,
+      "height": 140,
+      "text": "Agent reads `GET /api/agent/state` to understand current docs, diagram nodes, and links."
+    },
+    {
+      "id": "act-agent-reason",
+      "type": "activity",
+      "x": 1225.1953283905907,
+      "y": 275.1109953195821,
+      "width": 320,
+      "height": 140,
+      "text": "Agent compares the code change against the visual docs and decides what needs to be created or updated."
+    },
+    {
+      "id": "act-agent-write",
+      "type": "activity",
+      "x": 1640,
+      "y": 360,
+      "width": 320,
+      "height": 140,
+      "text": "Agent writes `POST /api/agent/actions` to create/update activity boxes, code blocks, and connections."
+    },
+    {
+      "id": "act-ui-sync",
+      "type": "activity",
+      "x": 2030,
+      "y": 360,
+      "width": 320,
+      "height": 140,
+      "text": "Open browser clients poll for updated timestamps and sync changes from disk when safe."
+    },
+    {
+      "id": "act-debt-loop",
+      "type": "activity",
+      "x": 2420,
+      "y": 360,
+      "width": 320,
+      "height": 140,
+      "text": "Result: humans and agents share one up-to-date mental model, reducing stale docs and tech debt."
+    },
+    {
+      "id": "act-cli-entry",
+      "type": "activity",
+      "x": 80,
+      "y": 720,
+      "width": 300,
+      "height": 132,
+      "text": "CLI entry: `bin/levelup.js` parses `init`, `dev`, and `tools` commands."
+    },
+    {
+      "id": "act-server-router",
+      "type": "activity",
+      "x": 470,
+      "y": 720,
+      "width": 300,
+      "height": 132,
+      "text": "Server: `src/server.js` serves the web app, canvas API, and agent API."
+    },
+    {
+      "id": "act-store-layer",
+      "type": "activity",
+      "x": 856.6022600446429,
+      "y": 727.4528285435268,
+      "width": 300,
+      "height": 132,
+      "text": "Store: `src/levelup-store.js` reads, normalizes, writes, and logs canvas updates."
+    },
+    {
+      "id": "act-web-canvas",
+      "type": "activity",
+      "x": 1256.1894397148906,
+      "y": 720.4602048421572,
+      "width": 300,
+      "height": 132,
+      "text": "Browser UI: `public/app.js` renders nodes/edges, handles drag/pan/zoom, and queues saves."
+    },
+    {
+      "id": "act-versioned-state",
+      "type": "activity",
+      "x": 1640,
+      "y": 720,
+      "width": 300,
+      "height": 132,
+      "text": "Versioned state: `.levelup/canvas.json` is the source of truth and `.levelup/events.ndjson` is the edit trail."
+    },
+    {
+      "id": "code-agent-contract",
+      "type": "code",
+      "x": 61.38645717075893,
+      "y": 1015.6299700055804,
+      "width": 560,
+      "height": 300,
+      "language": "json",
+      "code": "{\n  \"agentRead\": \"GET /api/agent/state\",\n  \"agentTools\": \"GET /api/agent/tools\",\n  \"agentWrite\": \"POST /api/agent/actions\",\n  \"humanReadWrite\": \"http://localhost:4317\",\n  \"storage\": \".levelup/canvas.json\",\n  \"history\": \".levelup/events.ndjson\",\n  \"versionedWith\": \"git\"\n}"
+    },
+    {
+      "id": "code-cli-flow",
+      "type": "code",
+      "x": 700,
+      "y": 1010,
+      "width": 560,
+      "height": 300,
+      "language": "shell",
+      "code": "# Consumer repo workflow\nnpm install --save-dev levelup-ai-docs\nnpx levelup init\nnpx levelup dev --port 4317\n\n# Agent reads the docs\ncurl http://localhost:4317/api/agent/state\n\n# Docs are committed with code\ngit add .levelup README.md src public bin package.json\ngit commit -m \"Add LevelUp documentation map\""
+    },
+    {
+      "id": "code-store-schema",
+      "type": "code",
+      "x": 1317.8551975587256,
+      "y": 989.40093143799,
+      "width": 620,
+      "height": 340,
+      "language": "json",
+      "code": "{\n  \"schemaVersion\": \"0.1.0\",\n  \"viewport\": { \"x\": 70, \"y\": 90, \"scale\": 0.62 },\n  \"nodes\": [\n    {\n      \"id\": \"act-example\",\n      \"type\": \"activity\",\n      \"x\": 80,\n      \"y\": 80,\n      \"width\": 300,\n      \"height\": 140,\n      \"text\": \"Plain-language product step\"\n    },\n    {\n      \"id\": \"code-example\",\n      \"type\": \"code\",\n      \"language\": \"javascript\",\n      \"code\": \"// supporting implementation note\"\n    }\n  ],\n  \"edges\": [\n    { \"from\": \"act-example\", \"to\": \"code-example\", \"label\": \"explained by\" }\n  ]\n}"
+    },
+    {
+      "id": "code-server-routing",
+      "type": "code",
+      "x": 2000,
+      "y": 1010,
+      "width": 620,
+      "height": 340,
+      "language": "javascript",
+      "code": "// src/server.js mental model\nif (url.pathname.startsWith('/api/')) {\n  await handleApi(request, response, root);\n} else {\n  await serveStatic(url.pathname, response);\n}\n\n// Agent writes are batched so one coding task can update\n// multiple boxes, code blocks, and connections together.\nPOST /api/agent/actions -> updateCanvas(root, mutator, event)"
+    },
+    {
+      "id": "code-ui-save-sync",
+      "type": "code",
+      "x": 80,
+      "y": 1410,
+      "width": 620,
+      "height": 340,
+      "language": "javascript",
+      "code": "// public/app.js save/sync loop\nfunction queueSave() {\n  clearTimeout(saveTimer);\n  setStatus('Saving...', 'saving');\n  saveTimer = setTimeout(saveCanvas, 320);\n}\n\nasync function refreshFromDisk() {\n  if (localEditInFlight || dragState || document.activeElement?.matches('textarea, select')) return;\n  const next = await apiGet('/api/canvas');\n  if (next.updatedAt !== lastSavedAt) render(next);\n}"
+    },
+    {
+      "id": "code-agent-write-example",
+      "type": "code",
+      "x": 760,
+      "y": 1410,
+      "width": 620,
+      "height": 340,
+      "language": "json",
+      "code": "{\n  \"actor\": \"cursor\",\n  \"actions\": [\n    {\n      \"type\": \"create_activity\",\n      \"text\": \"Checkout retry now backs off exponentially\",\n      \"x\": 180,\n      \"y\": 220\n    },\n    {\n      \"type\": \"create_code\",\n      \"language\": \"markdown\",\n      \"code\": \"## Why it changed\\nRetries now avoid hammering the payment provider.\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "code-store-logic",
+      "type": "code",
+      "x": 1440,
+      "y": 1410,
+      "width": 620,
+      "height": 340,
+      "language": "javascript",
+      "code": "// src/levelup-store.js responsibility\nensureStore(root)      // creates .levelup when missing\nreadCanvas(root)       // reads and normalizes JSON\nupdateCanvas(root, fn) // mutates a safe draft and writes it\nwriteCanvas(root)      // saves canvas + appends event log\nnormalizeCanvas(doc)   // clamps sizes, validates links, preserves schema"
+    },
+    {
+      "id": "code-product-principles",
+      "type": "code",
+      "x": 2120,
+      "y": 1410,
+      "width": 620,
+      "height": 340,
+      "language": "markdown",
+      "code": "## LevelUp documentation principles\n\n- Visual first: explain flows as boxes and links before prose.\n- Agent friendly: every doc edit has a small JSON action shape.\n- Repo native: docs branch, diff, review, and merge with code.\n- Human readable: product behavior should be understandable without reading source files first.\n- Low ceremony: docs update during the coding loop, not after everyone forgets context."
+    },
+    {
+      "id": "act-mokjfzc8-uowt0j",
+      "type": "activity",
+      "x": 4188.025954028315,
+      "y": 781.4118350770668,
+      "width": 260,
+      "height": 132,
+      "text": ""
+    },
+    {
+      "id": "act-mokjg3lb-x0ptr5",
+      "type": "activity",
+      "x": 4548.025954028315,
+      "y": 781.4118350770668,
+      "width": 260,
+      "height": 132,
+      "text": "Next activity"
+    },
+    {
+      "id": "act-mokjg9vs-x6j3i4",
+      "type": "activity",
+      "x": 4908.025954028315,
+      "y": 781.4118350770668,
+      "width": 260,
+      "height": 132,
+      "text": "Next activity"
+    },
+    {
+      "id": "act-mokjpf1q-60a702",
+      "type": "activity",
+      "x": 1999.197324166134,
+      "y": 413.916477341886,
+      "width": 260,
+      "height": 132,
+      "text": ""
+    },
+    {
+      "id": "act-mokjpftw-9igmys",
+      "type": "activity",
+      "x": 1835.4729298673988,
+      "y": 496.3412442457178,
+      "width": 260,
+      "height": 132,
+      "text": ""
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-mission-install",
+      "from": "act-levelup-mission",
+      "to": "act-install-package",
+      "label": "starts with"
+    },
+    {
+      "id": "edge-install-init",
+      "from": "act-install-package",
+      "to": "act-init-store",
+      "label": "then"
+    },
+    {
+      "id": "edge-init-run",
+      "from": "act-init-store",
+      "to": "act-run-localhost",
+      "label": "then"
+    },
+    {
+      "id": "edge-run-human",
+      "from": "act-run-localhost",
+      "to": "act-human-canvas",
+      "label": "opens"
+    },
+    {
+      "id": "edge-human-save",
+      "from": "act-human-canvas",
+      "to": "act-autosave-docs",
+      "label": "autosaves"
+    },
+    {
+      "id": "edge-save-git",
+      "from": "act-autosave-docs",
+      "to": "act-git-review",
+      "label": "versions"
+    },
+    {
+      "id": "edge-agent-start-read",
+      "from": "act-agent-collab",
+      "to": "act-agent-read",
+      "label": "reads"
+    },
+    {
+      "id": "edge-agent-read-reason",
+      "from": "act-agent-read",
+      "to": "act-agent-reason",
+      "label": "compares"
+    },
+    {
+      "id": "edge-agent-reason-write",
+      "from": "act-agent-reason",
+      "to": "act-agent-write",
+      "label": "updates"
+    },
+    {
+      "id": "edge-agent-write-sync",
+      "from": "act-agent-write",
+      "to": "act-ui-sync",
+      "label": "persists"
+    },
+    {
+      "id": "edge-ui-sync-debt",
+      "from": "act-ui-sync",
+      "to": "act-debt-loop",
+      "label": "keeps fresh"
+    },
+    {
+      "id": "edge-git-debt",
+      "from": "act-git-review",
+      "to": "act-debt-loop",
+      "label": "reduces"
+    },
+    {
+      "id": "edge-cli-server",
+      "from": "act-cli-entry",
+      "to": "act-server-router",
+      "label": "starts"
+    },
+    {
+      "id": "edge-server-store",
+      "from": "act-server-router",
+      "to": "act-store-layer",
+      "label": "uses"
+    },
+    {
+      "id": "edge-server-web",
+      "from": "act-server-router",
+      "to": "act-web-canvas",
+      "label": "serves"
+    },
+    {
+      "id": "edge-store-versioned",
+      "from": "act-store-layer",
+      "to": "act-versioned-state",
+      "label": "writes"
+    },
+    {
+      "id": "edge-web-versioned",
+      "from": "act-web-canvas",
+      "to": "act-versioned-state",
+      "label": "edits"
+    },
+    {
+      "id": "edge-version-git",
+      "from": "act-versioned-state",
+      "to": "act-git-review",
+      "label": "reviewed in"
+    },
+    {
+      "id": "edge-contract-agent-read",
+      "from": "code-agent-contract",
+      "to": "act-agent-read",
+      "label": "documents"
+    },
+    {
+      "id": "edge-cli-code",
+      "from": "code-cli-flow",
+      "to": "act-cli-entry",
+      "label": "usage"
+    },
+    {
+      "id": "edge-schema-store",
+      "from": "code-store-schema",
+      "to": "act-store-layer",
+      "label": "schema"
+    },
+    {
+      "id": "edge-server-code",
+      "from": "code-server-routing",
+      "to": "act-server-router",
+      "label": "logic"
+    },
+    {
+      "id": "edge-ui-code",
+      "from": "code-ui-save-sync",
+      "to": "act-web-canvas",
+      "label": "logic"
+    },
+    {
+      "id": "edge-agent-example",
+      "from": "code-agent-write-example",
+      "to": "act-agent-write",
+      "label": "example"
+    },
+    {
+      "id": "edge-store-code",
+      "from": "code-store-logic",
+      "to": "act-store-layer",
+      "label": "logic"
+    },
+    {
+      "id": "edge-principles",
+      "from": "code-product-principles",
+      "to": "act-levelup-mission",
+      "label": "guides"
+    },
+    {
+      "id": "edge-mokjg3lb-ze3imb",
+      "from": "act-mokjfzc8-uowt0j",
+      "to": "act-mokjg3lb-x0ptr5",
+      "label": ""
+    },
+    {
+      "id": "edge-mokjg9vs-sq8xk7",
+      "from": "act-mokjg3lb-x0ptr5",
+      "to": "act-mokjg9vs-x6j3i4",
+      "label": ""
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-04-29T19:43:00.000Z",
+    "description": "Comprehensive LevelUp product, agent, and implementation documentation map.",
+    "lanes": [
+      "Human user flow",
+      "Agent documentation flow",
+      "Implementation architecture",
+      "Supporting code documentation"
+    ]
+  }
+}

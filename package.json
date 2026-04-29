@@ -1,0 +1,32 @@
+{
+  "name": "levelup-ai-docs",
+  "version": "0.1.0",
+  "description": "Repo-native visual documentation canvas for humans and AI agents.",
+  "type": "module",
+  "bin": {
+    "levelup": "./bin/levelup.js"
+  },
+  "scripts": {
+    "dev": "node ./bin/levelup.js dev",
+    "start": "node ./bin/levelup.js dev",
+    "init": "node ./bin/levelup.js init",
+    "check": "node --check ./bin/levelup.js && node --check ./src/server.js && node --check ./src/levelup-store.js && node --check ./public/app.js"
+  },
+  "keywords": [
+    "documentation",
+    "ai-agents",
+    "canvas",
+    "tech-debt",
+    "miro"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "README.md"
+  ]
+}
