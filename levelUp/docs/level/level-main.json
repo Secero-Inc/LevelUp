@@ -1,0 +1,170 @@
+{
+  "id": "level-main",
+  "name": "Main",
+  "viewport": {
+    "x": 307.92926082253206,
+    "y": 13.77411538050018,
+    "scale": 0.35
+  },
+  "elements": {
+    "act-levelup-mission": {
+      "x": 23.30150785900298,
+      "y": 90.33192952473958
+    },
+    "act-install-package": {
+      "x": 470,
+      "y": 80
+    },
+    "act-init-store": {
+      "x": 860,
+      "y": 80
+    },
+    "act-run-localhost": {
+      "x": 1250,
+      "y": 80
+    },
+    "act-human-canvas": {
+      "x": 1640,
+      "y": 80
+    },
+    "act-autosave-docs": {
+      "x": 2030,
+      "y": 80
+    },
+    "act-git-review": {
+      "x": 2604.165454900306,
+      "y": -250.00502731471784
+    },
+    "act-agent-collab": {
+      "x": 470,
+      "y": 360
+    },
+    "act-agent-read": {
+      "x": 860,
+      "y": 360
+    },
+    "act-agent-reason": {
+      "x": 1225.1953283905907,
+      "y": 275.1109953195821
+    },
+    "act-agent-write": {
+      "x": 1640,
+      "y": 360
+    },
+    "act-ui-sync": {
+      "x": 2030,
+      "y": 360
+    },
+    "act-debt-loop": {
+      "x": 2420,
+      "y": 360
+    },
+    "act-cli-entry": {
+      "x": 80,
+      "y": 720
+    },
+    "act-server-router": {
+      "x": 470,
+      "y": 720
+    },
+    "act-store-layer": {
+      "x": 856.6022600446429,
+      "y": 727.4528285435268
+    },
+    "act-web-canvas": {
+      "x": 1256.1894397148906,
+      "y": 720.4602048421572
+    },
+    "act-versioned-state": {
+      "x": 1640,
+      "y": 720
+    },
+    "code-agent-contract": {
+      "x": 61.38645717075893,
+      "y": 1015.6299700055804
+    },
+    "code-cli-flow": {
+      "x": 700,
+      "y": 1010
+    },
+    "code-store-schema": {
+      "x": 1317.4708504605114,
+      "y": 989.40093143799
+    },
+    "code-server-routing": {
+      "x": 2104.340297154018,
+      "y": 934.1441999162946
+    },
+    "code-ui-save-sync": {
+      "x": 80,
+      "y": 1410
+    },
+    "code-agent-write-example": {
+      "x": 760,
+      "y": 1410
+    },
+    "code-store-logic": {
+      "x": 1440,
+      "y": 1410
+    },
+    "code-product-principles": {
+      "x": 2120,
+      "y": 1410
+    },
+    "act-mokjfzc8-uowt0j": {
+      "x": 4188.025954028315,
+      "y": 781.4118350770668
+    },
+    "act-mokjg3lb-x0ptr5": {
+      "x": 4548.025954028315,
+      "y": 781.4118350770668
+    },
+    "act-mokjg9vs-x6j3i4": {
+      "x": 4908.025954028315,
+      "y": 781.4118350770668
+    },
+    "act-mokjpf1q-60a702": {
+      "x": 2955.3109541884555,
+      "y": 719.7448116052789
+    },
+    "act-mokjpftw-9igmys": {
+      "x": 2362.469651407577,
+      "y": 599.1685670693786
+    },
+    "act-mokkf9xl-bcxcq1": {
+      "x": 1357.5240552657651,
+      "y": 494.92126992213593
+    }
+  },
+  "connectors": [
+    "edge-mission-install",
+    "edge-install-init",
+    "edge-init-run",
+    "edge-run-human",
+    "edge-human-save",
+    "edge-save-git",
+    "edge-agent-start-read",
+    "edge-agent-read-reason",
+    "edge-agent-reason-write",
+    "edge-agent-write-sync",
+    "edge-ui-sync-debt",
+    "edge-git-debt",
+    "edge-cli-server",
+    "edge-server-store",
+    "edge-server-web",
+    "edge-store-versioned",
+    "edge-web-versioned",
+    "edge-version-git",
+    "edge-contract-agent-read",
+    "edge-cli-code",
+    "edge-schema-store",
+    "edge-server-code",
+    "edge-ui-code",
+    "edge-agent-example",
+    "edge-store-code",
+    "edge-principles",
+    "edge-mokjg3lb-ze3imb",
+    "edge-mokjg9vs-sq8xk7"
+  ],
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

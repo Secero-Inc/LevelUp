@@ -1,0 +1,8 @@
+{
+  "id": "code-store-schema",
+  "type": "json",
+  "width": 620,
+  "height": 340,
+  "value": "{\n  \"schemaVersion\": \"0.1.0\",\n  \"viewport\": {\n    \"x\": 70,\n    \"y\": 90,\n    \"scale\": 0.62\n  },\n  \"nodes\": [\n    {\n      \"id\": \"act-example\",\n      \"type\": \"activity\",\n      \"x\": 80,\n      \"y\": 80,\n      \"width\": 300,\n      \"height\": 140,\n      \"text\": \"Plain-language product step\"\n    },\n    {\n      \"id\": \"code-example\",\n      \"type\": \"code\",\n      \"language\": \"javascript\",\n      \"code\": \"// supporting implementation note\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"from\": \"act-example\",\n      \"to\": \"code-example\",\n      \"label\": \"explained by\"\n    }\n  ]\n}",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

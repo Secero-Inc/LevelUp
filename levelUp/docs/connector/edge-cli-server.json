@@ -1,0 +1,7 @@
+{
+  "id": "edge-cli-server",
+  "why_behind_connection": "starts",
+  "left_element_id": "act-cli-entry",
+  "right_element_id": "act-server-router",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

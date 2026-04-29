@@ -1,0 +1,7 @@
+{
+  "id": "edge-git-debt",
+  "why_behind_connection": "reduces",
+  "left_element_id": "act-git-review",
+  "right_element_id": "act-debt-loop",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

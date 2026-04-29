@@ -1,0 +1,8 @@
+{
+  "id": "code-store-logic",
+  "type": "plain_text",
+  "width": 620,
+  "height": 340,
+  "value": "// src/levelup-store.js responsibility\nensureStore(root)      // creates levelUp/docs when missing\nreadCanvas(root)       // joins level, element, and connector records\nupdateCanvas(root, fn) // mutates a safe draft and writes it\nwriteCanvas(root)      // rewrites record files from the materialized view\nnormalizeCanvas(doc)   // clamps sizes and preserves schema",
+  "updatedAt": "2026-04-29T21:55:00.000Z"
+}

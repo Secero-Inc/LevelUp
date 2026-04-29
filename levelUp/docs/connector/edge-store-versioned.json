@@ -1,0 +1,7 @@
+{
+  "id": "edge-store-versioned",
+  "why_behind_connection": "writes",
+  "left_element_id": "act-store-layer",
+  "right_element_id": "act-versioned-state",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

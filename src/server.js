@@ -3,11 +3,14 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  createActivityNode,
-  createCodeNode,
-  createEdge,
+  createActivityElement,
+  createConnector,
   createId,
+  createJsonElement,
+  createLevel,
+  createPlainTextElement,
   ensureStore,
+  getStoreDir,
   readCanvas,
   updateCanvas,
   writeCanvas
@@ -45,7 +48,7 @@ export async function startServer({ root = process.cwd(), port = 4317 } = {}) {
   });
 
   console.log(`LevelUp is running at http://localhost:${port}`);
-  console.log(`Canvas state is saved in ${path.join(root, ".levelup", "canvas.json")}`);
+  console.log(`Documentation records are saved in ${getStoreDir(root)}`);
   console.log(`Agent tools: http://localhost:${port}/api/agent/tools`);
 
   return server;
@@ -97,16 +100,17 @@ async function handleApi(request, response, root, url) {
 
   if (request.method === "POST" && url.pathname === "/api/nodes") {
     const body = await readJson(request);
-    const node = body.type === "code" ? createCodeNode(body) : createActivityNode(body);
+    const record = createElementRecordFromInput(body);
     const canvas = await updateCanvas(
       root,
       (draft) => {
-        draft.nodes.push(node);
+        const level = getPrimaryLevel(draft);
+        level.elements[record.element.id] = record;
         return draft;
       },
-      { actor: body.actor ?? "web", reason: "create_node", actions: [{ type: "create_node", id: node.id }] }
+      { actor: body.actor ?? "web", reason: "create_element", actions: [{ type: "create_element", id: record.element.id }] }
     );
-    sendJson(response, 201, { node, canvas });
+    sendJson(response, 201, { element: record, canvas });
     return;
   }
 
@@ -117,12 +121,13 @@ async function handleApi(request, response, root, url) {
     const canvas = await updateCanvas(
       root,
       (draft) => {
-        const node = draft.nodes.find((item) => item.id === id);
-        if (!node) throw Object.assign(new Error(`Node ${id} was not found.`), { statusCode: 404 });
-        Object.assign(node, pick(body, ["x", "y", "width", "height", "text", "language", "code"]));
+        const level = getPrimaryLevel(draft);
+        const record = level.elements[id];
+        if (!record) throw Object.assign(new Error(`Element ${id} was not found.`), { statusCode: 404 });
+        updateElementRecord(record, body);
         return draft;
       },
-      { actor: body.actor ?? "web", reason: "update_node", actions: [{ type: "update_node", id }] }
+      { actor: body.actor ?? "web", reason: "update_element", actions: [{ type: "update_element", id }] }
     );
     sendJson(response, 200, canvas);
     return;
@@ -133,11 +138,12 @@ async function handleApi(request, response, root, url) {
     const canvas = await updateCanvas(
       root,
       (draft) => {
-        draft.nodes = draft.nodes.filter((node) => node.id !== id);
-        draft.edges = draft.edges.filter((edge) => edge.from !== id && edge.to !== id);
+        const level = getPrimaryLevel(draft);
+        delete level.elements[id];
+        level.connectors = level.connectors.filter((connector) => connector.left_element_id !== id && connector.right_element_id !== id);
         return draft;
       },
-      { actor: "web", reason: "delete_node", actions: [{ type: "delete_node", id }] }
+      { actor: "web", reason: "delete_element", actions: [{ type: "delete_element", id }] }
     );
     sendJson(response, 200, canvas);
     return;
@@ -145,18 +151,19 @@ async function handleApi(request, response, root, url) {
 
   if (request.method === "POST" && url.pathname === "/api/edges") {
     const body = await readJson(request);
-    const edge = createEdge(body);
+    const connector = createConnector(body);
     const canvas = await updateCanvas(
       root,
       (draft) => {
-        assertNodeExists(draft, edge.from);
-        assertNodeExists(draft, edge.to);
-        draft.edges.push(edge);
+        const level = getPrimaryLevel(draft);
+        assertElementExists(level, connector.left_element_id);
+        assertElementExists(level, connector.right_element_id);
+        level.connectors.push(connector);
         return draft;
       },
-      { actor: body.actor ?? "web", reason: "create_edge", actions: [{ type: "create_edge", id: edge.id }] }
+      { actor: body.actor ?? "web", reason: "create_connector", actions: [{ type: "create_connector", id: connector.id }] }
     );
-    sendJson(response, 201, { edge, canvas });
+    sendJson(response, 201, { connector, canvas });
     return;
   }
 
@@ -166,10 +173,11 @@ async function handleApi(request, response, root, url) {
     const canvas = await updateCanvas(
       root,
       (draft) => {
-        draft.edges = draft.edges.filter((edge) => edge.id !== id);
+        const level = getPrimaryLevel(draft);
+        level.connectors = level.connectors.filter((connector) => connector.id !== id);
         return draft;
       },
-      { actor: "web", reason: "delete_edge", actions: [{ type: "delete_edge", id }] }
+      { actor: "web", reason: "delete_connector", actions: [{ type: "delete_connector", id }] }
     );
     sendJson(response, 200, canvas);
     return;
@@ -180,7 +188,7 @@ async function handleApi(request, response, root, url) {
     sendJson(response, 200, {
       canvas,
       summary: summarizeCanvas(canvas),
-      guidance: "Use /api/agent/actions for batch writes or edit .levelup/canvas.json directly when the server is not running."
+      guidance: "Use /api/agent/actions for batch writes or edit the JSON files in levelUp/docs/{level,element,connector} directly when the server is not running."
     });
     return;
   }
@@ -231,46 +239,69 @@ function applyAgentAction(draft, action) {
   }
 
   if (action.type === "create_activity") {
-    const node = createActivityNode(action);
-    draft.nodes.push(node);
-    return { type: action.type, id: node.id };
+    const level = getPrimaryLevel(draft);
+    const record = createElementRecordFromInput({ ...action, type: "activity_box" });
+    level.elements[record.element.id] = record;
+    return { type: "create_activity_box", id: record.element.id };
   }
 
-  if (action.type === "create_code") {
-    const node = createCodeNode(action);
-    draft.nodes.push(node);
-    return { type: action.type, id: node.id };
+  if (action.type === "create_activity_box") {
+    const level = getPrimaryLevel(draft);
+    const record = createElementRecordFromInput(action);
+    level.elements[record.element.id] = record;
+    return { type: action.type, id: record.element.id };
   }
 
-  if (action.type === "update_node") {
-    const node = draft.nodes.find((item) => item.id === action.id);
-    if (!node) throw Object.assign(new Error(`Node ${action.id} was not found.`), { statusCode: 404 });
-    Object.assign(node, pick(action, ["x", "y", "width", "height", "text", "language", "code"]));
-    return { type: action.type, id: node.id };
+  if (action.type === "create_code" || action.type === "create_plain_text") {
+    const level = getPrimaryLevel(draft);
+    const record = createElementRecordFromInput({
+      ...action,
+      type: action.type === "create_code" ? (action.language === "json" ? "json" : "plain_text") : "plain_text"
+    });
+    level.elements[record.element.id] = record;
+    return { type: action.type === "create_code" ? "create_plain_text" : action.type, id: record.element.id };
+  }
+
+  if (action.type === "create_json") {
+    const level = getPrimaryLevel(draft);
+    const record = createElementRecordFromInput({ ...action, type: "json" });
+    level.elements[record.element.id] = record;
+    return { type: action.type, id: record.element.id };
+  }
+
+  if (action.type === "update_node" || action.type === "update_element") {
+    const level = getPrimaryLevel(draft);
+    const record = level.elements[action.id];
+    if (!record) throw Object.assign(new Error(`Element ${action.id} was not found.`), { statusCode: 404 });
+    updateElementRecord(record, action);
+    return { type: "update_element", id: record.element.id };
   }
 
   if (action.type === "connect") {
-    assertNodeExists(draft, action.from);
-    assertNodeExists(draft, action.to);
-    const edge = createEdge({
+    const level = getPrimaryLevel(draft);
+    const connector = createConnector({
       id: action.id,
-      from: action.from,
-      to: action.to,
-      label: action.label
+      left_element_id: action.left_element_id ?? action.from,
+      right_element_id: action.right_element_id ?? action.to,
+      why_behind_connection: action.why_behind_connection ?? action.label
     });
-    draft.edges.push(edge);
-    return { type: action.type, id: edge.id };
+    assertElementExists(level, connector.left_element_id);
+    assertElementExists(level, connector.right_element_id);
+    level.connectors.push(connector);
+    return { type: action.type, id: connector.id };
   }
 
-  if (action.type === "delete_node") {
-    draft.nodes = draft.nodes.filter((node) => node.id !== action.id);
-    draft.edges = draft.edges.filter((edge) => edge.from !== action.id && edge.to !== action.id);
-    return { type: action.type, id: action.id };
+  if (action.type === "delete_node" || action.type === "delete_element") {
+    const level = getPrimaryLevel(draft);
+    delete level.elements[action.id];
+    level.connectors = level.connectors.filter((connector) => connector.left_element_id !== action.id && connector.right_element_id !== action.id);
+    return { type: "delete_element", id: action.id };
   }
 
-  if (action.type === "delete_edge") {
-    draft.edges = draft.edges.filter((edge) => edge.id !== action.id);
-    return { type: action.type, id: action.id };
+  if (action.type === "delete_edge" || action.type === "delete_connector") {
+    const level = getPrimaryLevel(draft);
+    level.connectors = level.connectors.filter((connector) => connector.id !== action.id);
+    return { type: "delete_connector", id: action.id };
   }
 
   throw Object.assign(new Error(`Unsupported action type: ${action.type}`), { statusCode: 400 });
@@ -325,22 +356,77 @@ function sendText(response, statusCode, text) {
   response.end(text);
 }
 
-function assertNodeExists(canvas, id) {
-  if (!canvas.nodes.some((node) => node.id === id)) {
-    throw Object.assign(new Error(`Node ${id} was not found.`), { statusCode: 404 });
+function getPrimaryLevel(canvas) {
+  if (!Array.isArray(canvas.levels) || canvas.levels.length === 0) {
+    canvas.levels = [createLevel()];
+  }
+  return canvas.levels[0];
+}
+
+function createElementRecordFromInput(input = {}) {
+  const type = normalizeInputElementType(input);
+  const element = type === "activity_box"
+    ? createActivityElement(input)
+    : type === "json"
+      ? createJsonElement(input)
+      : createPlainTextElement(input);
+
+  return {
+    position: {
+      x: Number.isFinite(input.x) ? input.x : 120,
+      y: Number.isFinite(input.y) ? input.y : 120
+    },
+    element
+  };
+}
+
+function normalizeInputElementType(input = {}) {
+  if (input.type === "activity" || input.type === "activity_box" || input.actionType === "create_activity") {
+    return "activity_box";
+  }
+  if (input.type === "json") return "json";
+  if (input.type === "plain_text") return "plain_text";
+  if (input.type === "code") return input.language === "json" ? "json" : "plain_text";
+  return input.language === "json" ? "json" : "plain_text";
+}
+
+function updateElementRecord(record, patch) {
+  if (patch.x !== undefined) record.position.x = patch.x;
+  if (patch.y !== undefined) record.position.y = patch.y;
+  if (patch.width !== undefined) record.element.width = patch.width;
+  if (patch.height !== undefined) record.element.height = patch.height;
+  if (patch.value !== undefined) record.element.value = patch.value;
+  if (patch.text !== undefined) record.element.value = patch.text;
+  if (patch.code !== undefined) record.element.value = patch.code;
+
+  if (patch.type && patch.type !== record.element.type) {
+    const next = createElementRecordFromInput({
+      ...record.position,
+      ...record.element,
+      ...patch,
+      id: record.element.id
+    });
+    record.position = next.position;
+    record.element = next.element;
   }
 }
 
-function pick(source, keys) {
-  return Object.fromEntries(keys.filter((key) => source[key] !== undefined).map((key) => [key, source[key]]));
+function assertElementExists(level, id) {
+  if (!level.elements[id]) {
+    throw Object.assign(new Error(`Element ${id} was not found.`), { statusCode: 404 });
+  }
 }
 
 function summarizeCanvas(canvas) {
+  const level = getPrimaryLevel(canvas);
+  const elements = Object.values(level.elements);
   return {
-    nodeCount: canvas.nodes.length,
-    edgeCount: canvas.edges.length,
-    activityCount: canvas.nodes.filter((node) => node.type === "activity").length,
-    codeBlockCount: canvas.nodes.filter((node) => node.type === "code").length,
+    levelCount: canvas.levels.length,
+    elementCount: elements.length,
+    connectorCount: level.connectors.length,
+    activityBoxCount: elements.filter((record) => record.element.type === "activity_box").length,
+    plainTextCount: elements.filter((record) => record.element.type === "plain_text").length,
+    jsonCount: elements.filter((record) => record.element.type === "json").length,
     updatedAt: canvas.updatedAt
   };
 }
@@ -349,7 +435,7 @@ function getAgentTools() {
   return {
     product: "LevelUp",
     purpose: "Read and update repo-native visual documentation while coding.",
-    storage: ".levelup/canvas.json",
+    storage: "levelUp/docs/{level,element,connector}/*.json",
     endpoints: [
       {
         method: "GET",
@@ -359,7 +445,7 @@ function getAgentTools() {
       {
         method: "POST",
         path: "/api/agent/actions",
-        use: "Batch create/update/delete activity boxes, code blocks, and links."
+        use: "Batch create, update, and delete elements and connectors."
       },
       {
         method: "GET",
@@ -376,36 +462,42 @@ function getAgentTools() {
       actor: "cursor | claude-code | replit-agent | codex | human",
       actions: [
         {
-          type: "create_activity",
-          text: "Human-readable step or product behavior",
+          type: "create_activity_box",
+          value: "Human-readable step or product behavior",
           x: 120,
           y: 120,
           width: 260,
           height: 132
         },
         {
-          type: "create_code",
-          language: "json | markdown | javascript | typescript | csharp | cpp | python | shell | sql | yaml",
-          code: "{ \"example\": true }",
+          type: "create_plain_text",
+          value: "Design notes or implementation context",
           x: 420,
           y: 120,
           width: 460,
           height: 260
         },
         {
-          type: "connect",
-          from: "source-node-id",
-          to: "target-node-id",
-          label: "optional edge label"
+          type: "create_json",
+          value: "{ \"example\": true }",
+          x: 420,
+          y: 120,
+          width: 520,
+          height: 300
         },
         {
-          type: "update_node",
-          id: "node-id",
-          text: "Updated activity text",
-          code: "Updated code when this is a code block"
+          type: "connect",
+          left_element_id: "source-element-id",
+          right_element_id: "target-element-id",
+          why_behind_connection: "optional reason for the arrow"
+        },
+        {
+          type: "update_element",
+          id: "element-id",
+          value: "Updated rendered content"
         }
       ]
     },
-    agentInstruction: "When code behavior changes, read /api/agent/state, update the relevant LevelUp nodes via /api/agent/actions, and keep changes scoped to the current branch."
+    agentInstruction: "When code behavior changes, read /api/agent/state, update the relevant LevelUp elements via /api/agent/actions, and keep changes scoped to the current branch."
   };
 }

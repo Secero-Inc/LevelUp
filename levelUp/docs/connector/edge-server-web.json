@@ -1,0 +1,7 @@
+{
+  "id": "edge-server-web",
+  "why_behind_connection": "serves",
+  "left_element_id": "act-server-router",
+  "right_element_id": "act-web-canvas",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

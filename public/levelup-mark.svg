@@ -1,0 +1,38 @@
+<svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">LevelUp mark</title>
+  <desc id="desc">A repo document with a grid, connected workflow nodes, and an upward arrow.</desc>
+  <defs>
+    <linearGradient id="ink" x1="24" y1="18" x2="130" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#103D31"/>
+      <stop offset="1" stop-color="#092E25"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="94" y1="55" x2="132" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D89500"/>
+      <stop offset="1" stop-color="#F2B632"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="56" y1="92" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A7DCC7"/>
+      <stop offset="1" stop-color="#6EB894"/>
+    </linearGradient>
+  </defs>
+  <path d="M31 18H111L137 44V127C137 135.284 130.284 142 122 142H31C22.716 142 16 135.284 16 127V33C16 24.716 22.716 18 31 18Z" fill="#FFFDF5"/>
+  <path d="M31 18H111L137 44V127C137 135.284 130.284 142 122 142H31C22.716 142 16 135.284 16 127V33C16 24.716 22.716 18 31 18Z" stroke="url(#ink)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M111 19V37C111 40.866 114.134 44 118 44H136" stroke="url(#ink)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M40 45H54" stroke="url(#ink)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M40 63H61" stroke="url(#ink)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M40 81H54" stroke="url(#ink)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M40 99H52" stroke="#D89B04" stroke-width="8" stroke-linecap="round"/>
+  <path d="M40 117H51" stroke="#A7DCC7" stroke-width="8" stroke-linecap="round"/>
+  <path d="M72 41V124" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+  <path d="M94 41V124" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+  <path d="M116 66V124" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+  <path d="M70 64H119" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+  <path d="M70 88H93" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+  <path d="M94 112H129" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+  <path d="M35 126H70C75.523 126 80 121.523 80 116V101C80 95.477 84.477 91 90 91H103C108.523 91 113 86.523 113 81V62" stroke="url(#ink)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M110 60H132V82" stroke="url(#gold)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M113 60L94 79" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="35" cy="126" r="12" fill="#FFFDF5" stroke="url(#ink)" stroke-width="9"/>
+  <circle cx="80" cy="101" r="12" fill="#FFFDF5" stroke="url(#mint)" stroke-width="9"/>
+  <circle cx="94" cy="79" r="12" fill="#FFFDF5" stroke="url(#gold)" stroke-width="9"/>
+</svg>

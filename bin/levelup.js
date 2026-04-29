@@ -17,14 +17,17 @@ function printHelp() {
 LevelUp - repo-native visual documentation for humans and AI agents.
 
 Usage:
-  levelup init                 Create .levelup/canvas.json in this repo
+  levelup init                 Create the levelUp workspace in this repo
   levelup dev [--port 4317]    Start the local LevelUp canvas
   levelup tools                Print agent API instructions
   levelup help                 Show this help
 
 Repo state:
-  .levelup/canvas.json         Versioned visual documentation
-  .levelup/events.ndjson       Append-only edit history for agent/human actions
+  levelUp/docs/level           One JSON file per level record
+  levelUp/docs/element         One JSON file per element record
+  levelUp/docs/connector       One JSON file per connector record
+  levelUp/agentSkills          Agent guidance for reading and writing docs
+  levelUp/src                  Consumer-owned launcher and config files
 `);
 }
 
@@ -32,8 +35,11 @@ async function main() {
   if (command === "init") {
     await ensureStore(process.cwd());
     const canvas = await readCanvas(process.cwd());
+    const level = canvas.levels[0];
+    const elementCount = Object.keys(level?.elements ?? {}).length;
+    const connectorCount = level?.connectors?.length ?? 0;
     console.log(`LevelUp initialized at ${getStorePath(process.cwd())}`);
-    console.log(`${canvas.nodes.length} nodes and ${canvas.edges.length} links are ready to edit.`);
+    console.log(`${elementCount} elements and ${connectorCount} connectors are ready to edit.`);
     return;
   }
 
@@ -46,17 +52,19 @@ async function main() {
   if (command === "tools") {
     console.log(`
 Agent workflow:
-  1. Run: levelup dev
-  2. Read:  GET  http://localhost:4317/api/agent/state
-  3. Tools: GET  http://localhost:4317/api/agent/tools
-  4. Write: POST http://localhost:4317/api/agent/actions
+  1. Initialize once: npx levelup init
+  2. Start: npx levelup dev
+     or:    node levelUp/src/run-levelup.mjs
+  3. Read:  GET  http://localhost:4317/api/agent/state
+  4. Tools: GET  http://localhost:4317/api/agent/tools
+  5. Write: POST http://localhost:4317/api/agent/actions
 
 Example write:
   curl -X POST http://localhost:4317/api/agent/actions \\
     -H "Content-Type: application/json" \\
-    -d '{"actor":"claude-code","actions":[{"type":"create_activity","text":"Authentication flow","x":160,"y":160}]}'
+    -d '{"actor":"claude-code","actions":[{"type":"create_activity_box","value":"Authentication flow","x":160,"y":160}]}'
 
-Everything is saved into .levelup/ so docs travel with branches, PRs, and merges.
+Everything is saved into levelUp/docs/ so docs travel with branches, PRs, and merges.
 `);
     return;
   }

@@ -1,0 +1,8 @@
+{
+  "id": "act-git-review",
+  "type": "activity_box",
+  "width": 320,
+  "height": 140,
+  "value": "Commit, branch, review, and merge LevelUp documentation with the same workflow as code.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

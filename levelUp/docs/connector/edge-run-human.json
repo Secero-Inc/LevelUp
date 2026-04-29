@@ -1,0 +1,7 @@
+{
+  "id": "edge-run-human",
+  "why_behind_connection": "opens",
+  "left_element_id": "act-run-localhost",
+  "right_element_id": "act-human-canvas",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Repo-native visual documentation canvas for humans and AI agents.",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Secero-Inc/levelup2.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Secero-Inc/levelup2/issues"
+  },
+  "homepage": "https://github.com/Secero-Inc/levelup2#readme",
   "bin": {
     "levelup": "./bin/levelup.js"
   },
@@ -20,6 +28,9 @@
     "miro"
   ],
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -27,6 +38,7 @@
     "bin",
     "src",
     "public",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ]
 }

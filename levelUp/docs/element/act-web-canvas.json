@@ -1,0 +1,8 @@
+{
+  "id": "act-web-canvas",
+  "type": "activity_box",
+  "width": 300,
+  "height": 132,
+  "value": "Browser UI: `public/app.js` renders the materialized level view, handles drag/pan/zoom, and queues saves.",
+  "updatedAt": "2026-04-29T21:55:00.000Z"
+}

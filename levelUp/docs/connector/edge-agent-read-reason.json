@@ -1,0 +1,7 @@
+{
+  "id": "edge-agent-read-reason",
+  "why_behind_connection": "compares",
+  "left_element_id": "act-agent-read",
+  "right_element_id": "act-agent-reason",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

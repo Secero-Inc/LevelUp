@@ -1,0 +1,7 @@
+{
+  "id": "edge-mission-install",
+  "why_behind_connection": "starts with",
+  "left_element_id": "act-levelup-mission",
+  "right_element_id": "act-install-package",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "code-agent-write-example",
+  "type": "json",
+  "width": 620,
+  "height": 340,
+  "value": "{\n  \"actor\": \"cursor\",\n  \"actions\": [\n    {\n      \"type\": \"create_activity_box\",\n      \"value\": \"Checkout retry now backs off exponentially\",\n      \"x\": 180,\n      \"y\": 220\n    },\n    {\n      \"type\": \"create_plain_text\",\n      \"value\": \"## Why it changed\\nRetries now avoid hammering the payment provider.\"\n    }\n  ]\n}",
+  "updatedAt": "2026-04-29T21:55:00.000Z"
+}

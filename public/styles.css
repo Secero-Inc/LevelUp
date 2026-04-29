@@ -70,37 +70,28 @@ button {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 14px;
+  padding: 10px 16px 10px 12px;
   border-radius: 24px;
 }
 
-.brand-mark {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: 15px;
-  color: #1d2b20;
-  font-weight: 900;
-  letter-spacing: -0.08em;
-  background: linear-gradient(135deg, var(--accent), #f6e8a5);
+.brand-logo {
+  display: block;
+  width: 190px;
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgba(16, 61, 49, 0.08));
 }
 
-.brand h1,
 .brand p {
   margin: 0;
 }
 
-.brand h1 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
 .brand p {
   color: var(--muted);
-  font-size: 0.78rem;
+  max-width: 118px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .status-strip {
@@ -183,9 +174,9 @@ button {
   position: absolute;
   border: 1px solid rgba(23, 33, 27, 0.15);
   box-shadow: 0 16px 34px rgba(35, 54, 42, 0.13);
+  will-change: transform;
   transition:
     box-shadow 160ms ease,
-    transform 160ms ease,
     border-color 160ms ease;
 }
 
@@ -196,11 +187,52 @@ button {
 }
 
 .node.is-dragging {
+  z-index: 10;
   transition: none;
-  transform: rotate(-0.6deg);
+  cursor: grabbing;
+  box-shadow: 0 24px 56px rgba(35, 54, 42, 0.22);
+}
+
+.node-actions {
+  position: absolute;
+  z-index: 2;
+  top: -38px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.node:hover .node-actions,
+.node.is-selected .node-actions {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.node-action {
+  padding: 7px 10px;
+  border: 1px solid rgba(23, 33, 27, 0.12);
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(255, 253, 245, 0.96);
+  box-shadow: 0 8px 20px rgba(35, 54, 42, 0.14);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.node-action-danger {
+  color: #fffdf5;
+  background: #c84630;
 }
 
 .activity-node {
+  overflow: visible;
   border-radius: var(--radius);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(217, 244, 223, 0.8)),
@@ -273,57 +305,84 @@ button {
   left: -16px;
 }
 
-.code-node {
+.text-node,
+.json-node {
   display: flex;
-  overflow: hidden;
+  overflow: visible;
   flex-direction: column;
   border-radius: 22px;
+}
+
+.text-node {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(220, 236, 255, 0.88)),
+    var(--blue);
+}
+
+.json-node {
   background: #151c19;
 }
 
-.code-head {
+.text-head,
+.json-head {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 48px;
   padding: 10px 12px 10px 16px;
-  color: #edf8ef;
   cursor: grab;
+  border-radius: 22px 22px 0 0;
+}
+
+.text-head {
+  color: var(--ink);
+  background: linear-gradient(90deg, rgba(72, 115, 173, 0.18), rgba(255, 255, 255, 0.55));
+}
+
+.json-head {
+  color: #edf8ef;
   background: linear-gradient(90deg, #24372d, #1a231f);
 }
 
-.code-head strong {
+.text-head strong,
+.json-head strong {
   margin-right: auto;
   font-family: Georgia, "Times New Roman", serif;
   letter-spacing: 0.02em;
 }
 
-.language-select,
-.format-code {
+.format-json {
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
   color: #edf8ef;
   background: rgba(255, 255, 255, 0.08);
 }
 
-.language-select {
-  max-width: 150px;
-  padding: 6px 26px 6px 10px;
-}
-
-.format-code {
+.format-json {
   padding: 7px 11px;
 }
 
-.code-text {
+.plain-text,
+.json-text {
   flex: 1;
   width: 100%;
   min-height: 0;
   padding: 18px;
   resize: none;
-  color: #eff8e9;
   border: 0;
+  border-radius: 0 0 22px 22px;
   outline: 0;
+}
+
+.plain-text {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.68);
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.json-text {
+  color: #eff8e9;
   background:
     linear-gradient(rgba(255, 255, 255, 0.03) 50%, transparent 50%) 0 0 / 100% 48px,
     #151c19;
@@ -358,6 +417,10 @@ button {
 }
 
 .toolbar button:nth-child(2) {
+  background: rgba(220, 236, 255, 0.92);
+}
+
+.toolbar button:nth-child(3) {
   color: white;
   background: var(--line);
 }
@@ -388,6 +451,10 @@ button {
   .brand p,
   .status-strip a {
     display: none;
+  }
+
+  .brand-logo {
+    width: 148px;
   }
 
   .status-strip {

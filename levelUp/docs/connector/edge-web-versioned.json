@@ -1,0 +1,7 @@
+{
+  "id": "edge-web-versioned",
+  "why_behind_connection": "edits",
+  "left_element_id": "act-web-canvas",
+  "right_element_id": "act-versioned-state",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

@@ -4,11 +4,14 @@ const nodesLayer = document.querySelector("#nodes");
 const edgesLayer = document.querySelector("#edges");
 const saveStatus = document.querySelector("#saveStatus");
 const activityTemplate = document.querySelector("#activityTemplate");
-const codeTemplate = document.querySelector("#codeTemplate");
+const plainTextTemplate = document.querySelector("#plainTextTemplate");
+const jsonTemplate = document.querySelector("#jsonTemplate");
 
 let canvas = null;
 let selectedId = null;
 let dragState = null;
+let copiedRecord = null;
+let connectorRenderFrame = null;
 let saveTimer = null;
 let lastSavedAt = "";
 let localEditInFlight = false;
@@ -25,25 +28,46 @@ async function boot() {
 }
 
 document.querySelector("#addActivity").addEventListener("click", () => {
-  createNode("activity", centerPoint(), { text: "New activity" });
+  createElement("activity_box", centeredTopLeft("activity_box"), { value: "New activity" });
 });
 
-document.querySelector("#addCode").addEventListener("click", () => {
-  createNode("code", centerPoint(), {
-    language: "javascript",
-    code: "// Capture the implementation detail here"
-  });
+document.querySelector("#addPlainText").addEventListener("click", () => {
+  createElement("plain_text", centeredTopLeft("plain_text"), { value: "" });
+});
+
+document.querySelector("#addJson").addEventListener("click", () => {
+  createElement("json", centeredTopLeft("json"), { value: "{\n  \n}" });
 });
 
 document.querySelector("#fitCanvas").addEventListener("click", fitCanvas);
+document.querySelector("#pasteNode").addEventListener("click", pasteCopiedElement);
 document.querySelector("#exportCanvas").addEventListener("click", copyCanvasJson);
+
+window.addEventListener("keydown", (event) => {
+  if (isEditableTarget(event.target)) return;
+
+  if ((event.key === "Delete" || event.key === "Backspace") && selectedId) {
+    event.preventDefault();
+    deleteSelectedElement();
+  }
+
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "c" && selectedId) {
+    event.preventDefault();
+    copySelectedElement();
+  }
+
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "v") {
+    event.preventDefault();
+    pasteCopiedElement();
+  }
+});
 
 viewport.addEventListener("dblclick", (event) => {
   if (event.target !== viewport && event.target !== world && event.target !== nodesLayer && event.target !== edgesLayer) {
     return;
   }
 
-  createNode("activity", screenToWorld(event.clientX, event.clientY), { text: "" });
+  createElement("activity_box", screenToWorld(event.clientX, event.clientY), { value: "" });
 });
 
 viewport.addEventListener("pointerdown", (event) => {
@@ -85,12 +109,15 @@ window.addEventListener("pointermove", (event) => {
     queueSave();
   }
 
-  if (dragState.type === "node") {
-    const node = getNode(dragState.id);
-    node.x = dragState.nodeX + (event.clientX - dragState.startX) / canvas.viewport.scale;
-    node.y = dragState.nodeY + (event.clientY - dragState.startY) / canvas.viewport.scale;
-    positionNode(document.querySelector(`[data-id="${dragState.id}"]`), node);
-    renderEdges();
+  if (dragState.type === "element") {
+    const record = getElementRecord(dragState.id);
+    if (!record) return;
+
+    const pointer = screenToWorld(event.clientX, event.clientY);
+    record.position.x = pointer.x - dragState.grabOffsetX;
+    record.position.y = pointer.y - dragState.grabOffsetY;
+    positionElement(document.querySelector(`[data-id="${dragState.id}"]`), record);
+    requestConnectorRender();
     queueSave();
   }
 });
@@ -103,8 +130,10 @@ window.addEventListener("pointerup", (event) => {
     viewport.classList.remove("is-panning");
   }
 
-  if (dragState.type === "node") {
-    document.querySelector(`[data-id="${dragState.id}"]`)?.classList.remove("is-dragging");
+  if (dragState.type === "element") {
+    const element = document.querySelector(`[data-id="${dragState.id}"]`);
+    element?.classList.remove("is-dragging");
+    element?.releasePointerCapture?.(event.pointerId);
   }
 
   dragState = null;
@@ -112,101 +141,129 @@ window.addEventListener("pointerup", (event) => {
 
 function render() {
   nodesLayer.replaceChildren();
-  for (const node of canvas.nodes) {
-    nodesLayer.append(createNodeElement(node));
+  for (const record of getElementRecords()) {
+    nodesLayer.append(createElementNode(record));
   }
-  renderEdges();
+  renderConnectors();
 }
 
-function createNodeElement(node) {
-  const fragment = node.type === "code"
-    ? codeTemplate.content.cloneNode(true)
-    : activityTemplate.content.cloneNode(true);
-  const element = fragment.querySelector("[data-node]");
+function createElementNode(record) {
+  const fragment = record.element.type === "activity_box"
+    ? activityTemplate.content.cloneNode(true)
+    : record.element.type === "json"
+      ? jsonTemplate.content.cloneNode(true)
+      : plainTextTemplate.content.cloneNode(true);
+  const node = fragment.querySelector("[data-node]");
 
-  element.dataset.id = node.id;
-  element.classList.toggle("is-selected", node.id === selectedId);
-  positionNode(element, node);
+  node.dataset.id = record.element.id;
+  node.classList.toggle("is-selected", record.element.id === selectedId);
+  positionElement(node, record);
+  addNodeActions(node);
+  addConnectorHandles(node);
 
-  element.addEventListener("pointerdown", (event) => {
-    selectedId = node.id;
+  node.addEventListener("pointerdown", (event) => {
+    selectedId = record.element.id;
     updateSelection();
 
-    const isInteractive = event.target.matches("textarea, select, button, option");
+    const isInteractive = isEditableTarget(event.target) || event.target.closest("button");
     if (event.button !== 0 || isInteractive) return;
 
+    const pointer = screenToWorld(event.clientX, event.clientY);
     dragState = {
-      type: "node",
-      id: node.id,
-      startX: event.clientX,
-      startY: event.clientY,
-      nodeX: node.x,
-      nodeY: node.y
+      type: "element",
+      id: record.element.id,
+      grabOffsetX: pointer.x - record.position.x,
+      grabOffsetY: pointer.y - record.position.y
     };
 
-    element.classList.add("is-dragging");
+    node.classList.add("is-dragging");
+    node.setPointerCapture(event.pointerId);
     event.preventDefault();
   });
 
-  if (node.type === "code") {
-    wireCodeNode(element, node);
-  } else {
-    wireActivityNode(element, node);
-  }
-
-  return element;
+  wireElementEditor(node, record);
+  return node;
 }
 
-function wireActivityNode(element, node) {
-  const textarea = element.querySelector(".activity-text");
-  textarea.value = node.text;
-  textarea.addEventListener("input", () => {
-    node.text = textarea.value;
-    queueSave();
-  });
-
-  if (node.text === "") {
-    requestAnimationFrame(() => textarea.focus());
+function wireElementEditor(node, record) {
+  if (record.element.type === "activity_box") {
+    const textarea = node.querySelector(".activity-text");
+    textarea.value = record.element.value;
+    textarea.addEventListener("input", () => {
+      record.element.value = textarea.value;
+      queueSave();
+    });
+    if (record.element.value === "") {
+      requestAnimationFrame(() => textarea.focus());
+    }
+    return;
   }
 
-  for (const handle of element.querySelectorAll("[data-edge-direction]")) {
+  if (record.element.type === "plain_text") {
+    const textarea = node.querySelector(".plain-text");
+    textarea.value = record.element.value;
+    textarea.addEventListener("input", () => {
+      record.element.value = textarea.value;
+      queueSave();
+    });
+    return;
+  }
+
+  const textarea = node.querySelector(".json-text");
+  const formatButton = node.querySelector(".format-json");
+  textarea.value = record.element.value;
+  textarea.addEventListener("input", () => {
+    record.element.value = textarea.value;
+    queueSave();
+  });
+  formatButton.addEventListener("click", () => {
+    record.element.value = formatJson(textarea.value);
+    textarea.value = record.element.value;
+    queueSave();
+  });
+}
+
+function addNodeActions(node) {
+  const actions = document.createElement("div");
+  actions.className = "node-actions";
+  actions.innerHTML = `
+    <button class="node-action" type="button" data-node-action="copy" aria-label="Copy element">Copy</button>
+    <button class="node-action node-action-danger" type="button" data-node-action="delete" aria-label="Delete element">Delete</button>
+  `;
+  actions.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-node-action]");
+    if (!button) return;
+
+    selectedId = node.dataset.id;
+    updateSelection();
+
+    if (button.dataset.nodeAction === "copy") {
+      copySelectedElement();
+    } else {
+      deleteSelectedElement();
+    }
+  });
+  node.append(actions);
+}
+
+function addConnectorHandles(node) {
+  const handles = document.createElement("div");
+  handles.innerHTML = `
+    <button class="edge-handle edge-handle-top" type="button" data-edge-direction="top" aria-label="Add connected activity above">+</button>
+    <button class="edge-handle edge-handle-right" type="button" data-edge-direction="right" aria-label="Add connected activity to the right">+</button>
+    <button class="edge-handle edge-handle-bottom" type="button" data-edge-direction="bottom" aria-label="Add connected activity below">+</button>
+    <button class="edge-handle edge-handle-left" type="button" data-edge-direction="left" aria-label="Add connected activity to the left">+</button>
+  `;
+  for (const handle of handles.querySelectorAll("[data-edge-direction]")) {
     handle.addEventListener("click", () => {
-      const direction = handle.dataset.edgeDirection;
-      createConnectedActivity(node, direction);
+      createConnectedActivity(node.dataset.id, handle.dataset.edgeDirection);
     });
   }
+  node.append(...handles.children);
 }
 
-function wireCodeNode(element, node) {
-  const select = element.querySelector(".language-select");
-  const textarea = element.querySelector(".code-text");
-  const formatButton = element.querySelector(".format-code");
-
-  select.value = node.language;
-  textarea.value = node.code;
-  textarea.dataset.language = node.language;
-
-  select.addEventListener("change", () => {
-    node.language = select.value;
-    node.code = formatCode(textarea.value, node.language);
-    textarea.value = node.code;
-    textarea.dataset.language = node.language;
-    queueSave();
-  });
-
-  textarea.addEventListener("input", () => {
-    node.code = textarea.value;
-    queueSave();
-  });
-
-  formatButton.addEventListener("click", () => {
-    node.code = formatCode(textarea.value, node.language);
-    textarea.value = node.code;
-    queueSave();
-  });
-}
-
-function renderEdges() {
+function renderConnectors() {
+  connectorRenderFrame = null;
   const marker = `
     <defs>
       <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
@@ -215,18 +272,20 @@ function renderEdges() {
     </defs>
   `;
 
-  const paths = canvas.edges.map((edge) => {
-    const from = getNode(edge.from);
-    const to = getNode(edge.to);
-    if (!from || !to) return "";
+  const paths = getActiveLevel().connectors.map((connector) => {
+    const left = getElementRecord(connector.left_element_id);
+    const right = getElementRecord(connector.right_element_id);
+    if (!left || !right) return "";
 
-    const start = anchorPoint(from, to);
-    const end = anchorPoint(to, from);
+    const start = anchorPoint(left, right);
+    const end = anchorPoint(right, left);
     const dx = Math.max(80, Math.abs(end.x - start.x) * 0.48);
     const path = `M ${start.x} ${start.y} C ${start.x + dx} ${start.y}, ${end.x - dx} ${end.y}, ${end.x} ${end.y}`;
     const labelX = (start.x + end.x) / 2;
     const labelY = (start.y + end.y) / 2 - 10;
-    const label = edge.label ? `<text class="edge-label" x="${labelX}" y="${labelY}" text-anchor="middle">${escapeHtml(edge.label)}</text>` : "";
+    const label = connector.why_behind_connection
+      ? `<text class="edge-label" x="${labelX}" y="${labelY}" text-anchor="middle">${escapeHtml(connector.why_behind_connection)}</text>`
+      : "";
 
     return `<path class="edge-path" d="${path}" marker-end="url(#arrow)"></path>${label}`;
   });
@@ -234,12 +293,16 @@ function renderEdges() {
   edgesLayer.innerHTML = `${marker}${paths.join("")}`;
 }
 
-function positionNode(element, node) {
-  if (!element) return;
-  element.style.left = `${node.x}px`;
-  element.style.top = `${node.y}px`;
-  element.style.width = `${node.width}px`;
-  element.style.height = `${node.height}px`;
+function requestConnectorRender() {
+  if (connectorRenderFrame) return;
+  connectorRenderFrame = window.requestAnimationFrame(renderConnectors);
+}
+
+function positionElement(node, record) {
+  if (!node) return;
+  node.style.transform = `translate3d(${record.position.x}px, ${record.position.y}px, 0)`;
+  node.style.width = `${record.element.width}px`;
+  node.style.height = `${record.element.height}px`;
 }
 
 function applyViewport() {
@@ -249,42 +312,122 @@ function applyViewport() {
 }
 
 function updateSelection() {
-  for (const element of nodesLayer.querySelectorAll("[data-node]")) {
-    element.classList.toggle("is-selected", element.dataset.id === selectedId);
+  for (const node of nodesLayer.querySelectorAll("[data-node]")) {
+    node.classList.toggle("is-selected", node.dataset.id === selectedId);
   }
 }
 
-async function createNode(type, point, overrides = {}) {
-  const node = type === "code"
-    ? {
-        id: createId("code"),
-        type,
-        x: point.x,
-        y: point.y,
-        width: 460,
-        height: 260,
-        language: overrides.language ?? "javascript",
-        code: overrides.code ?? ""
-      }
-    : {
-        id: createId("act"),
-        type,
-        x: point.x,
-        y: point.y,
-        width: 260,
-        height: 132,
-        text: overrides.text ?? "New activity"
-      };
+async function deleteSelectedElement() {
+  const record = getElementRecord(selectedId);
+  if (!record) return;
 
-  canvas.nodes.push(node);
-  selectedId = node.id;
+  delete getActiveLevel().elements[selectedId];
+  getActiveLevel().connectors = getActiveLevel().connectors.filter((connector) => {
+    return connector.left_element_id !== selectedId && connector.right_element_id !== selectedId;
+  });
+  selectedId = null;
   render();
   queueSave();
-
-  return node;
 }
 
-function createConnectedActivity(source, direction) {
+async function copySelectedElement() {
+  const record = getElementRecord(selectedId);
+  if (!record) return;
+
+  copiedRecord = structuredClone(record);
+
+  try {
+    await navigator.clipboard.writeText(JSON.stringify({
+      type: "levelup-element-record",
+      record
+    }, null, 2));
+  } catch {
+    // Clipboard access can be blocked outside a direct browser gesture.
+  }
+
+  setStatus("Element copied", "saved");
+}
+
+async function pasteCopiedElement() {
+  const sourceRecord = copiedRecord ?? await readCopiedElementFromClipboard();
+  if (!sourceRecord) {
+    setStatus("Copy an element first", "error");
+    return;
+  }
+
+  const next = structuredClone(sourceRecord);
+  next.element.id = createId("element");
+  next.position.x += 32;
+  next.position.y += 32;
+
+  copiedRecord = structuredClone(next);
+  getActiveLevel().elements[next.element.id] = next;
+  selectedId = next.element.id;
+  render();
+  queueSave();
+}
+
+async function readCopiedElementFromClipboard() {
+  try {
+    const raw = await navigator.clipboard.readText();
+    const parsed = JSON.parse(raw);
+    if (parsed?.type !== "levelup-element-record" || !parsed.record?.element?.type) return null;
+    return parsed.record;
+  } catch {
+    return null;
+  }
+}
+
+function createElement(type, point, overrides = {}) {
+  const record = {
+    position: {
+      x: point.x,
+      y: point.y
+    },
+    element: createElementPayload(type, overrides)
+  };
+
+  getActiveLevel().elements[record.element.id] = record;
+  selectedId = record.element.id;
+  render();
+  queueSave();
+  return record;
+}
+
+function createElementPayload(type, overrides = {}) {
+  if (type === "activity_box") {
+    return {
+      id: createId("element"),
+      type,
+      width: overrides.width ?? 260,
+      height: overrides.height ?? 132,
+      value: overrides.value ?? "New activity"
+    };
+  }
+
+  if (type === "json") {
+    return {
+      id: createId("element"),
+      type,
+      width: overrides.width ?? 520,
+      height: overrides.height ?? 300,
+      value: formatJson(overrides.value ?? "{\n  \n}")
+    };
+  }
+
+  return {
+    id: createId("element"),
+    type: "plain_text",
+    width: overrides.width ?? 460,
+    height: overrides.height ?? 260,
+    value: overrides.value ?? ""
+  };
+}
+
+function createConnectedActivity(sourceId, direction) {
+  const source = getElementRecord(sourceId);
+  if (!source) return;
+
   const offset = {
     top: { x: 0, y: -220 },
     right: { x: 360, y: 0 },
@@ -292,32 +435,39 @@ function createConnectedActivity(source, direction) {
     left: { x: -360, y: 0 }
   }[direction] ?? { x: 360, y: 0 };
 
-  const node = {
-    id: createId("act"),
-    type: "activity",
-    x: source.x + offset.x,
-    y: source.y + offset.y,
-    width: 260,
-    height: 132,
-    text: "Next activity"
+  const next = {
+    position: {
+      x: source.position.x + offset.x,
+      y: source.position.y + offset.y
+    },
+    element: createElementPayload("activity_box", { value: "Next activity" })
   };
 
-  canvas.nodes.push(node);
-  canvas.edges.push({
-    id: createId("edge"),
-    from: direction === "left" || direction === "top" ? node.id : source.id,
-    to: direction === "left" || direction === "top" ? source.id : node.id,
-    label: ""
+  getActiveLevel().elements[next.element.id] = next;
+  getActiveLevel().connectors.push({
+    id: createId("connector"),
+    why_behind_connection: "",
+    left_element_id: direction === "left" || direction === "top" ? next.element.id : sourceId,
+    right_element_id: direction === "left" || direction === "top" ? sourceId : next.element.id
   });
 
-  selectedId = node.id;
+  selectedId = next.element.id;
   render();
   queueSave();
 }
 
-function centerPoint() {
+function centeredTopLeft(type) {
   const rect = viewport.getBoundingClientRect();
-  return screenToWorld(rect.left + rect.width / 2 - 130, rect.top + rect.height / 2 - 80);
+  const size = {
+    activity_box: { width: 260, height: 132 },
+    plain_text: { width: 460, height: 260 },
+    json: { width: 520, height: 300 }
+  }[type];
+
+  return screenToWorld(
+    rect.left + rect.width / 2 - size.width / 2,
+    rect.top + rect.height / 2 - size.height / 2
+  );
 }
 
 function screenToWorld(clientX, clientY) {
@@ -328,38 +478,39 @@ function screenToWorld(clientX, clientY) {
   };
 }
 
-function anchorPoint(node, other) {
-  const center = {
-    x: node.x + node.width / 2,
-    y: node.y + node.height / 2
+function anchorPoint(source, target) {
+  const sourceCenter = {
+    x: source.position.x + source.element.width / 2,
+    y: source.position.y + source.element.height / 2
   };
-  const otherCenter = {
-    x: other.x + other.width / 2,
-    y: other.y + other.height / 2
+  const targetCenter = {
+    x: target.position.x + target.element.width / 2,
+    y: target.position.y + target.element.height / 2
   };
-  const horizontal = Math.abs(otherCenter.x - center.x) > Math.abs(otherCenter.y - center.y);
+  const horizontal = Math.abs(targetCenter.x - sourceCenter.x) > Math.abs(targetCenter.y - sourceCenter.y);
 
   if (horizontal) {
     return {
-      x: otherCenter.x > center.x ? node.x + node.width : node.x,
-      y: center.y
+      x: targetCenter.x > sourceCenter.x ? source.position.x + source.element.width : source.position.x,
+      y: sourceCenter.y
     };
   }
 
   return {
-    x: center.x,
-    y: otherCenter.y > center.y ? node.y + node.height : node.y
+    x: sourceCenter.x,
+    y: targetCenter.y > sourceCenter.y ? source.position.y + source.element.height : source.position.y
   };
 }
 
 function fitCanvas() {
-  if (canvas.nodes.length === 0) return;
+  const records = getElementRecords();
+  if (records.length === 0) return;
 
-  const bounds = canvas.nodes.reduce((acc, node) => {
-    acc.minX = Math.min(acc.minX, node.x);
-    acc.minY = Math.min(acc.minY, node.y);
-    acc.maxX = Math.max(acc.maxX, node.x + node.width);
-    acc.maxY = Math.max(acc.maxY, node.y + node.height);
+  const bounds = records.reduce((acc, record) => {
+    acc.minX = Math.min(acc.minX, record.position.x);
+    acc.minY = Math.min(acc.minY, record.position.y);
+    acc.maxX = Math.max(acc.maxX, record.position.x + record.element.width);
+    acc.maxY = Math.max(acc.maxY, record.position.y + record.element.height);
     return acc;
   }, { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
 
@@ -426,54 +577,39 @@ async function saveCanvas() {
   }
 }
 
+function getActiveLevel() {
+  if (!Array.isArray(canvas.levels) || canvas.levels.length === 0) {
+    canvas.levels = [{
+      id: createId("level"),
+      name: "Main",
+      elements: {},
+      connectors: []
+    }];
+  }
+  return canvas.levels[0];
+}
+
+function getElementRecords() {
+  return Object.values(getActiveLevel().elements);
+}
+
+function getElementRecord(id) {
+  return getActiveLevel().elements[id] ?? null;
+}
+
 function setStatus(message, state) {
   saveStatus.textContent = message;
   saveStatus.classList.remove("is-saved", "is-saving", "is-error");
   saveStatus.classList.add(`is-${state}`);
 }
 
-function getNode(id) {
-  return canvas.nodes.find((node) => node.id === id);
-}
-
-function formatCode(raw, language) {
-  const code = raw.replace(/\s+$/g, "");
-
-  if (language === "json") {
-    try {
-      return JSON.stringify(JSON.parse(code), null, 2);
-    } catch {
-      return code;
-    }
+function formatJson(raw) {
+  const value = raw.replace(/\s+$/g, "");
+  try {
+    return JSON.stringify(JSON.parse(value), null, 2);
+  } catch {
+    return value;
   }
-
-  if (["javascript", "typescript", "csharp", "cpp"].includes(language)) {
-    return softBraceFormat(code);
-  }
-
-  if (language === "markdown") {
-    return code.replace(/\n{3,}/g, "\n\n");
-  }
-
-  return code;
-}
-
-function softBraceFormat(code) {
-  let depth = 0;
-  const tokens = code
-    .replace(/\{/g, "{\n")
-    .replace(/\}/g, "\n}\n")
-    .replace(/;/g, ";\n")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-  return tokens.map((line) => {
-    if (line.startsWith("}")) depth = Math.max(0, depth - 1);
-    const output = `${"  ".repeat(depth)}${line}`;
-    if (line.endsWith("{")) depth += 1;
-    return output;
-  }).join("\n");
 }
 
 async function apiGet(path) {
@@ -510,4 +646,8 @@ function escapeHtml(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function isEditableTarget(target) {
+  return target instanceof HTMLElement && Boolean(target.closest("textarea, input, select, option, [contenteditable='true']"));
 }

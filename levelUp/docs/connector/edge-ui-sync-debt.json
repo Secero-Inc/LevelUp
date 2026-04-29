@@ -1,0 +1,7 @@
+{
+  "id": "edge-ui-sync-debt",
+  "why_behind_connection": "keeps fresh",
+  "left_element_id": "act-ui-sync",
+  "right_element_id": "act-debt-loop",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

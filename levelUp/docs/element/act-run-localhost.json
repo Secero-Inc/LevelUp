@@ -1,0 +1,8 @@
+{
+  "id": "act-run-localhost",
+  "type": "activity_box",
+  "width": 300,
+  "height": 140,
+  "value": "Run `levelup dev` to start the local web canvas and agent API on localhost.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "act-agent-read",
+  "type": "activity_box",
+  "width": 320,
+  "height": 140,
+  "value": "Agent reads `GET /api/agent/state` to understand current docs, diagram nodes, and links.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

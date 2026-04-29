@@ -1,0 +1,8 @@
+{
+  "id": "act-agent-reason",
+  "type": "activity_box",
+  "width": 320,
+  "height": 140,
+  "value": "Agent compares the code change against the visual docs and decides what needs to be created or updated.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

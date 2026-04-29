@@ -1,0 +1,7 @@
+{
+  "id": "edge-init-run",
+  "why_behind_connection": "then",
+  "left_element_id": "act-init-store",
+  "right_element_id": "act-run-localhost",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

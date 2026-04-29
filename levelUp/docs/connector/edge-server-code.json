@@ -1,0 +1,7 @@
+{
+  "id": "edge-server-code",
+  "why_behind_connection": "logic",
+  "left_element_id": "code-server-routing",
+  "right_element_id": "act-server-router",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

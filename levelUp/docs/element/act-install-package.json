@@ -1,0 +1,8 @@
+{
+  "id": "act-install-package",
+  "type": "activity_box",
+  "width": 300,
+  "height": 140,
+  "value": "Install LevelUp in a repo with npm / npx so the documentation system lives beside the codebase.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}
