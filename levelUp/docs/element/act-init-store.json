@@ -1,0 +1,8 @@
+{
+  "id": "act-init-store",
+  "type": "activity_box",
+  "width": 300,
+  "height": 140,
+  "value": "Run `levelup init` to create `levelUp/docs/level`, `levelUp/docs/element`, `levelUp/docs/connector`, `levelUp/agentSkills`, and the local launcher files in `levelUp/src`.",
+  "updatedAt": "2026-04-29T21:55:00.000Z"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "code-cli-flow",
+  "type": "plain_text",
+  "width": 560,
+  "height": 300,
+  "value": "# Consumer repo workflow\nnpm install --save-dev levelup-ai-docs\nnpx levelup init\nnpx levelup dev --port 4317\n# or\nnode levelUp/src/run-levelup.mjs\n\n# Agent reads the docs\ncurl http://localhost:4317/api/agent/state\n\n# Docs are committed with code\ngit add levelUp README.md src public bin package.json\ngit commit -m \"Add LevelUp documentation map\"",
+  "updatedAt": "2026-04-29T21:55:00.000Z"
+}

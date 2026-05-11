@@ -1,0 +1,7 @@
+{
+  "id": "edge-human-save",
+  "why_behind_connection": "autosaves",
+  "left_element_id": "act-human-canvas",
+  "right_element_id": "act-autosave-docs",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

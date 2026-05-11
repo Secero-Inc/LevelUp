@@ -1,0 +1,7 @@
+{
+  "id": "edge-save-git",
+  "why_behind_connection": "versions",
+  "left_element_id": "act-autosave-docs",
+  "right_element_id": "act-git-review",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

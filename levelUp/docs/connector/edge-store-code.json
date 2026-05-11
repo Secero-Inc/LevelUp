@@ -1,0 +1,7 @@
+{
+  "id": "edge-store-code",
+  "why_behind_connection": "logic",
+  "left_element_id": "code-store-logic",
+  "right_element_id": "act-store-layer",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

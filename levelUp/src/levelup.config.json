@@ -1,0 +1,7 @@
+{
+  "port": 4317,
+  "workspaceRoot": "levelUp",
+  "docsRoot": "levelUp/docs",
+  "startCommand": "npx levelup dev --port 4317",
+  "agentStateUrl": "http://localhost:4317/api/agent/state"
+}

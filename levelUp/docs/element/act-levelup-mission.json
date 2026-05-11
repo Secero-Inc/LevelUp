@@ -1,0 +1,8 @@
+{
+  "id": "act-levelup-mission",
+  "type": "activity_box",
+  "width": 300,
+  "height": 140,
+  "value": "Mission: eliminate tech debt by keeping product docs visual, current, and versioned with the code.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

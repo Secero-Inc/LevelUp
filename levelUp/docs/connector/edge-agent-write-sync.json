@@ -1,0 +1,7 @@
+{
+  "id": "edge-agent-write-sync",
+  "why_behind_connection": "persists",
+  "left_element_id": "act-agent-write",
+  "right_element_id": "act-ui-sync",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

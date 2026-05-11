@@ -1,0 +1,8 @@
+{
+  "id": "act-versioned-state",
+  "type": "activity_box",
+  "width": 300,
+  "height": 132,
+  "value": "Versioned state: `levelUp/docs/` is the source of truth, with one JSON file per level, element, and connector.",
+  "updatedAt": "2026-04-29T21:55:00.000Z"
+}

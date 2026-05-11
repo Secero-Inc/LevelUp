@@ -1,0 +1,50 @@
+<svg width="720" height="180" viewBox="0 0 720 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">LevelUp logo</title>
+  <desc id="desc">LevelUp wordmark with a visual documentation icon.</desc>
+  <defs>
+    <linearGradient id="wordInk" x1="214" y1="35" x2="513" y2="142" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#103D31"/>
+      <stop offset="1" stop-color="#092E25"/>
+    </linearGradient>
+    <linearGradient id="wordGold" x1="533" y1="42" x2="680" y2="132" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F2B632"/>
+      <stop offset="1" stop-color="#D89500"/>
+    </linearGradient>
+    <linearGradient id="markInk" x1="37" y1="36" x2="129" y2="151" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#103D31"/>
+      <stop offset="1" stop-color="#092E25"/>
+    </linearGradient>
+    <linearGradient id="markGold" x1="105" y1="68" x2="138" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D89500"/>
+      <stop offset="1" stop-color="#F2B632"/>
+    </linearGradient>
+    <linearGradient id="markMint" x1="65" y1="111" x2="93" y2="111" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A7DCC7"/>
+      <stop offset="1" stop-color="#6EB894"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(16 20) scale(.875)">
+    <path d="M31 18H111L137 44V127C137 135.284 130.284 142 122 142H31C22.716 142 16 135.284 16 127V33C16 24.716 22.716 18 31 18Z" fill="#FFFDF5"/>
+    <path d="M31 18H111L137 44V127C137 135.284 130.284 142 122 142H31C22.716 142 16 135.284 16 127V33C16 24.716 22.716 18 31 18Z" stroke="url(#markInk)" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M111 19V37C111 40.866 114.134 44 118 44H136" stroke="url(#markInk)" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M40 45H54" stroke="url(#markInk)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M40 63H61" stroke="url(#markInk)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M40 81H54" stroke="url(#markInk)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M40 99H52" stroke="#D89B04" stroke-width="8" stroke-linecap="round"/>
+    <path d="M40 117H51" stroke="#A7DCC7" stroke-width="8" stroke-linecap="round"/>
+    <path d="M72 41V124" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+    <path d="M94 41V124" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+    <path d="M116 66V124" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+    <path d="M70 64H119" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+    <path d="M70 88H93" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+    <path d="M94 112H129" stroke="#BEE5D5" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+    <path d="M35 126H70C75.523 126 80 121.523 80 116V101C80 95.477 84.477 91 90 91H103C108.523 91 113 86.523 113 81V62" stroke="url(#markInk)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 60H132V82" stroke="url(#markGold)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M113 60L94 79" stroke="url(#markGold)" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="35" cy="126" r="12" fill="#FFFDF5" stroke="url(#markInk)" stroke-width="9"/>
+    <circle cx="80" cy="101" r="12" fill="#FFFDF5" stroke="url(#markMint)" stroke-width="9"/>
+    <circle cx="94" cy="79" r="12" fill="#FFFDF5" stroke="url(#markGold)" stroke-width="9"/>
+  </g>
+  <text x="205" y="124" fill="url(#wordInk)" font-family="Avenir Next, Trebuchet MS, Segoe UI, sans-serif" font-size="92" font-weight="800" letter-spacing="-6">Level</text>
+  <text x="522" y="124" fill="url(#wordGold)" font-family="Avenir Next, Trebuchet MS, Segoe UI, sans-serif" font-size="92" font-weight="800" letter-spacing="-6">Up</text>
+</svg>

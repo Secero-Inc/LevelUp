@@ -1,0 +1,8 @@
+{
+  "id": "code-agent-contract",
+  "type": "json",
+  "width": 560,
+  "height": 300,
+  "value": "{\n  \"agentRead\": \"GET /api/agent/state\",\n  \"agentTools\": \"GET /api/agent/tools\",\n  \"agentWrite\": \"POST /api/agent/actions\",\n  \"humanReadWrite\": \"http://localhost:4317\",\n  \"launcher\": \"node levelUp/src/run-levelup.mjs\",\n  \"storage\": \"levelUp/docs/{level,element,connector}/*.json\",\n  \"versionedWith\": \"git\"\n}",
+  "updatedAt": "2026-04-29T21:55:00.000Z"
+}

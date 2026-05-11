@@ -1,0 +1,7 @@
+{
+  "id": "edge-agent-example",
+  "why_behind_connection": "example",
+  "left_element_id": "code-agent-write-example",
+  "right_element_id": "act-agent-write",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

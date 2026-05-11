@@ -1,0 +1,8 @@
+{
+  "id": "code-product-principles",
+  "type": "plain_text",
+  "width": 620,
+  "height": 340,
+  "value": "## LevelUp documentation principles\n\n- Visual first: explain flows as boxes and links before prose.\n- Agent friendly: every doc edit has a small JSON action shape.\n- Repo native: docs branch, diff, review, and merge with code.\n- Human readable: product behavior should be understandable without reading source files first.\n- Low ceremony: docs update during the coding loop, not after everyone forgets context.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

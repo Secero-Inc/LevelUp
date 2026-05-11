@@ -1,0 +1,7 @@
+{
+  "id": "edge-schema-store",
+  "why_behind_connection": "schema",
+  "left_element_id": "code-store-schema",
+  "right_element_id": "act-store-layer",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

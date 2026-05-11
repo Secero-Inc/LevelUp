@@ -1,0 +1,8 @@
+{
+  "id": "act-autosave-docs",
+  "type": "activity_box",
+  "width": 320,
+  "height": 140,
+  "value": "Every edit autosaves back into `levelUp/docs/`, so the diagram is always repo-backed.",
+  "updatedAt": "2026-04-29T21:55:00.000Z"
+}

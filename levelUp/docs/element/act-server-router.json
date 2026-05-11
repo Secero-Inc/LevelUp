@@ -1,0 +1,8 @@
+{
+  "id": "act-server-router",
+  "type": "activity_box",
+  "width": 300,
+  "height": 132,
+  "value": "Server: `src/server.js` serves the web app, canvas API, and agent API.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

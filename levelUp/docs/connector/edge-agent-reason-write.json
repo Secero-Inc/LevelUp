@@ -1,0 +1,7 @@
+{
+  "id": "edge-agent-reason-write",
+  "why_behind_connection": "updates",
+  "left_element_id": "act-agent-reason",
+  "right_element_id": "act-agent-write",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

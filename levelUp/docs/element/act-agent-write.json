@@ -1,0 +1,8 @@
+{
+  "id": "act-agent-write",
+  "type": "activity_box",
+  "width": 320,
+  "height": 140,
+  "value": "Agent writes `POST /api/agent/actions` to create/update activity boxes, code blocks, and connections.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

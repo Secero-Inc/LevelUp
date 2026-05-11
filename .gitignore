@@ -5,3 +5,4 @@ packages/levelup/static
 .turbo
 coverage
 *.tsbuildinfo
+npm-debug.log*

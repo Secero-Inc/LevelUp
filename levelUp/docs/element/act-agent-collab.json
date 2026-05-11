@@ -1,0 +1,8 @@
+{
+  "id": "act-agent-collab",
+  "type": "activity_box",
+  "width": 320,
+  "height": 140,
+  "value": "Agent starts a coding task and treats LevelUp as the shared visual source of truth.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "code-server-routing",
+  "type": "plain_text",
+  "width": 620,
+  "height": 340,
+  "value": "// src/server.js mental model\nif (url.pathname.startsWith('/api/')) {\n  await handleApi(request, response, root);\n} else {\n  await serveStatic(url.pathname, response);\n}\n\n// Agent writes are batched so one coding task can update\n// multiple boxes, code blocks, and connections together.\nPOST /api/agent/actions -> updateCanvas(root, mutator, event)",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

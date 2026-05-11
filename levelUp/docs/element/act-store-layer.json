@@ -1,0 +1,8 @@
+{
+  "id": "act-store-layer",
+  "type": "activity_box",
+  "width": 300,
+  "height": 132,
+  "value": "Store: `src/levelup-store.js` reads, normalizes, writes, and logs canvas updates.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}

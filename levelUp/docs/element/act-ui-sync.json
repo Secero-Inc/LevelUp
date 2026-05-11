@@ -1,0 +1,8 @@
+{
+  "id": "act-ui-sync",
+  "type": "activity_box",
+  "width": 320,
+  "height": 140,
+  "value": "Open browser clients poll for updated timestamps and sync changes from disk when safe.",
+  "updatedAt": "2026-04-29T21:51:27.122Z"
+}
