@@ -1,0 +1,7 @@
+node_modules
+dist
+packages/levelup/static
+.DS_Store
+.turbo
+coverage
+*.tsbuildinfo

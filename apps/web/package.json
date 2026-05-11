@@ -1,0 +1,25 @@
+{
+  "name": "@levelup/web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit --project tsconfig.json && vite build",
+    "build:package": "vite build --outDir ../../packages/levelup/static --base / --emptyOutDir",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit --project tsconfig.json --pretty false"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@xyflow/react": "^12.10.2",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "vite": "^8.0.10"
+  }
+}

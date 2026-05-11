@@ -1,0 +1,60 @@
+{
+  "name": "levelup-visual",
+  "version": "0.1.0",
+  "description": "Local-first visual documentation canvas for humans and AI agents (CLI, HTTP API, repo-backed .levelup docs).",
+  "keywords": [
+    "documentation",
+    "canvas",
+    "diagram",
+    "ai-agents",
+    "local-first",
+    "react-flow"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Secero-Inc/LevelUp.git",
+    "directory": "packages/levelup"
+  },
+  "bin": {
+    "levelup": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "static",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "npm run build:web && tsc -b",
+    "build:web": "npm --prefix ../../apps/web run build:package",
+    "typecheck": "tsc -b --pretty false",
+    "dev:server": "node --import tsx src/cli.ts dev --no-web",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "commander": "^14.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/supertest": "^7.2.0",
+    "supertest": "^7.2.2",
+    "tsx": "^4.21.0",
+    "vitest": "^4.1.5"
+  }
+}

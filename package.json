@@ -1,0 +1,26 @@
+{
+  "name": "levelup-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "npm@10.9.7",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -c blue,magenta \"npm run dev:server --workspace levelup-visual\" \"npm run dev --workspace @levelup/web\"",
+    "build": "npm run build --workspace levelup-visual && npm run build --workspace @levelup/web",
+    "test": "npm run test --workspace levelup-visual",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspace levelup-visual && npm run typecheck --workspace @levelup/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^25.6.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^10.2.1",
+    "globals": "^17.5.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.59.1"
+  }
+}
